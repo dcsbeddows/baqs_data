@@ -1,146 +1,124 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>BAQS:MET</title>
-    <link rel="stylesheet" href="style_simple.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BAQS:MET — HYSPLIT</title>
+  <style>
+    body {
+      max-width: 900px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      font: 16px/1.5 Arial, sans-serif;
+      color: #222;
+    }
+    h1, h2 { line-height: 1.2; }
+    pre {
+      overflow-x: auto;
+      padding: 1rem;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      background: #f5f5f5;
+      font: 14px/1.5 Consolas, "Courier New", monospace;
+      white-space: pre;
+    }
+    code { font-family: Consolas, "Courier New", monospace; }
+  </style>
 </head>
-
 <body>
+  <h1>HYSPLIT</h1>
 
-<h1>HYSPLIT</h1>
+  <ul>
+    <li>5-day back trajectories</li>
+    <li>Arrival location: lat = 52.455500; long = -1.928972</li>
+    <li>Arrival times: hourly</li>
+    <li>Arrival height: 10 m</li>
+  </ul>
 
-<ul>
-	<li>5-day back trajectories</li>
-	<li>Arrival location: lat = 52.455500; long = -1.928972</li>
-	<li>Arrival times: hourly</li>
-	<li>Arrival height: 10 m</li>
-</ul>
+  <h2>RData Files</h2>
+  <ul id="rdata-file-list"></ul>
 
+  <h2>PNG Files</h2>
+  <ul id="png-file-list"></ul>
 
-<h2>RData Files</h2>
-<ul id="csv-file-list"></ul>
+  <h2>Access and export trajectory data</h2>
+  <p>Use CRAN R with the <code>openair</code> package to import and export the trajectory data:</p>
 
-<h2>png Files</h2>
-<ul id="netcdf-file-list"></ul>
+  <pre><code>YEAR &lt;- "2026"
+WORKING_DIR &lt;- "c:/baqs_data/rdata_file/"
 
-<script>
-const sources = [
-    {
-        path: "hysplit/rdata",
-        extensions: [".rdata"],
-        listId: "rdata-file-list",
-        title: "RDATA"
-    },
-    {
-        path: "hysplit/pngs",
-        extensions: [".png"],
-        listId: "png-file-list",
-        title: "PNGS"
-    }
-];
-
-/*
-  IMPORTANT:
-  No GitHub API used anymore.
-  You maintain file lists manually here.
-*/
-const fileIndex = {
-    "hysplit/rdata": [
-        // Add CSV filenames here
-    ],
-    "hysplit/pngs": [
-        // Add NetCDF filenames here
-    ]
-};
-
-sources.forEach(source => {
-
-    const list = document.getElementById(source.listId);
-    const files = fileIndex[source.path] || [];
-
-    const filtered = files
-        .filter(file =>
-            source.extensions.some(ext =>
-                file.toLowerCase().endsWith(ext)
-            )
-        )
-        .sort();
-
-    if (filtered.length === 0) {
-        const li = document.createElement("li");
-        li.textContent = `No ${source.title} files found`;
-        list.appendChild(li);
-        return;
-    }
-
-    filtered.forEach(file => {
-
-        const li = document.createElement("li");
-        const a = document.createElement("a");
-
-        const rawUrl =
-            `https://raw.githubusercontent.com/dcsbeddows/baqs_data/main/${source.path}/${file}`;
-
-        a.href = "#";
-        a.textContent = file;
-
-        a.addEventListener("click", async (e) => {
-            e.preventDefault();
-
-            try {
-                const response = await fetch(rawUrl);
-
-                if (!response.ok) {
-                    throw new Error(`HTTP ${response.status}`);
-                }
-
-                const blob = await response.blob();
-                const blobUrl = URL.createObjectURL(blob);
-
-                const downloadLink = document.createElement("a");
-                downloadLink.href = blobUrl;
-                downloadLink.download = file;
-
-                document.body.appendChild(downloadLink);
-                downloadLink.click();
-                document.body.removeChild(downloadLink);
-
-                URL.revokeObjectURL(blobUrl);
-
-            } catch (error) {
-                console.error(`Download failed for ${file}:`, error);
-                alert(`Unable to download ${file}`);
-            }
-        });
-
-        li.appendChild(a);
-        list.appendChild(li);
-    });
-});
-</script>
-
-To access and export the trajectory data, use CRAN R with the openair package:
-
-YEAR <- "2026"
-WORKING_DIR <- "c:/baqs_data/rdata_file/"
-
-traj <- importTraj(
+traj &lt;- importTraj(
   site = paste0("BAQS_", YEAR, "_10m_with_MET"),
   year = YEAR,
   local = "c:/openair/TrajProc/"
 )
 
-colnames(traj) <- c(
+colnames(traj) &lt;- c(
   "receptor", "year", "month", "day", "hour", "hour.inc",
   "LAT", "LON", "HEIGHT", "PRESSURE", "THETA", "AIR_TEMP",
   "RAINFALL", "MIXDEPTH", "RELHUMID", "SPCHUMID", "H2OMIXRA",
   "TERR_MSL", "SUN_FLUX", "date2", "date"
 )
 
-write.csv(traj, file = paste0(WORKING_DIR, "baqs_", YEAR, ".csv"), row.names = FALSE)
-Note: The forward slashes in the Windows paths are intentional; they avoid R interpreting backslashes as escape characters. The local path should point to the directory containing the trajectory .RData file.
+write.csv(
+  traj,
+  file = paste0(WORKING_DIR, "baqs_", YEAR, ".csv"),
+  row.names = FALSE
+)</code></pre>
 
+  <p><strong>Note:</strong> Forward slashes in Windows paths are intentional; they avoid R interpreting backslashes as escape characters. The <code>local</code> path should point to the directory containing the trajectory <code>.RData</code> file.</p>
+
+  <script>
+    const sources = [
+      {
+        path: "hysplit/rdata",
+        extensions: [".rdata"],
+        listId: "rdata-file-list",
+        title: "RData"
+      },
+      {
+        path: "hysplit/pngs",
+        extensions: [".png"],
+        listId: "png-file-list",
+        title: "PNG"
+      }
+    ];
+
+    // Add filenames to these arrays to display downloadable files.
+    const fileIndex = {
+      "hysplit/rdata": [
+        // "example.RData"
+      ],
+      "hysplit/pngs": [
+        // "example.png"
+      ]
+    };
+
+    sources.forEach(source => {
+      const list = document.getElementById(source.listId);
+      const files = (fileIndex[source.path] || [])
+        .filter(file => source.extensions.some(ext => file.toLowerCase().endsWith(ext)))
+        .sort();
+
+      if (files.length === 0) {
+        const li = document.createElement("li");
+        li.textContent = `No ${source.title} files found`;
+        list.appendChild(li);
+        return;
+      }
+
+      files.forEach(file => {
+        const li = document.createElement("li");
+        const link = document.createElement("a");
+        const rawUrl = `https://raw.githubusercontent.com/dcsbeddows/baqs_data/main/${source.path}/${file}`;
+
+        link.href = rawUrl;
+        link.textContent = file;
+        link.setAttribute("download", file);
+        li.appendChild(link);
+        list.appendChild(li);
+      });
+    });
+  </script>
 </body>
 </html>
