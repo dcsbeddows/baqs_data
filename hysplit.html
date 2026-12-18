@@ -121,11 +121,26 @@ sources.forEach(source => {
 });
 </script>
 
-To access the data from the RData files, use CRAN R and the Openair library and the lines of code below:
+To access and export the trajectory data, use CRAN R with the openair package:
 
-  traj <-importTraj(site = paste0("BAQS_", YEAR, "_10m_with_MET"), year = YEAR, local = "c:/openair/TrajProc/")
-  colnames(traj)<-c("receptor","year","month","day","hour","hour.inc","LAT","LON","HEIGHT","PRESSURE","THETA","AIR_TEMP","RAINFALL","MIXDEPTH","RELHUMID","SPCHUMID","H2OMIXRA","TERR_MSL","SUN_FLUX","date2","date")
-  write.csv(traj,"c:<save-directory>\baqs_YEAR.csv")
+YEAR <- "2026"
+WORKING_DIR <- "c:/baqs_data/rdata_file/"
+
+traj <- importTraj(
+  site = paste0("BAQS_", YEAR, "_10m_with_MET"),
+  year = YEAR,
+  local = "c:/openair/TrajProc/"
+)
+
+colnames(traj) <- c(
+  "receptor", "year", "month", "day", "hour", "hour.inc",
+  "LAT", "LON", "HEIGHT", "PRESSURE", "THETA", "AIR_TEMP",
+  "RAINFALL", "MIXDEPTH", "RELHUMID", "SPCHUMID", "H2OMIXRA",
+  "TERR_MSL", "SUN_FLUX", "date2", "date"
+)
+
+write.csv(traj, file = paste0(WORKING_DIR, "baqs_", YEAR, ".csv"), row.names = FALSE)
+Note: The forward slashes in the Windows paths are intentional; they avoid R interpreting backslashes as escape characters. The local path should point to the directory containing the trajectory .RData file.
 
 </body>
 </html>
